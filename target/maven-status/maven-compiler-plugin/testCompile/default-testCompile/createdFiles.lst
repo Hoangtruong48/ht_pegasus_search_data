@@ -1,0 +1,3 @@
+com\pegasus\hososearch\messaging\SyncDataConsumerTest.class
+com\pegasus\hososearch\controller\HoSoControllerTest.class
+com\pegasus\hososearch\cache\HoSoCacheLoaderTest.class

@@ -1,0 +1,121 @@
+{
+  "groups": [
+    {
+      "name": "app",
+      "type": "com.pegasus.hososearch.config.AppProperties",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties"
+    },
+    {
+      "name": "app.cache",
+      "type": "com.pegasus.hososearch.config.AppProperties$Cache",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties",
+      "sourceMethod": "getCache()"
+    },
+    {
+      "name": "app.kafka",
+      "type": "com.pegasus.hososearch.config.AppProperties$Kafka",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties",
+      "sourceMethod": "getKafka()"
+    },
+    {
+      "name": "app.mongodb",
+      "type": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties",
+      "sourceMethod": "getMongodb()"
+    },
+    {
+      "name": "app.mongodb.cluster",
+      "type": "com.pegasus.hososearch.config.AppProperties$Mongodb$Cluster",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "sourceMethod": "getCluster()"
+    },
+    {
+      "name": "app.mongodb.pool",
+      "type": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "sourceMethod": "getPool()"
+    },
+    {
+      "name": "app.mongodb.socket",
+      "type": "com.pegasus.hososearch.config.AppProperties$Mongodb$Socket",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "sourceMethod": "getSocket()"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.cache.max-weight",
+      "type": "org.springframework.util.unit.DataSize",
+      "description": "Giới hạn dung lượng RAM tối đa cho Caffeine Cache (mặc định 1GB).",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Cache",
+      "defaultValue": "1GB"
+    },
+    {
+      "name": "app.kafka.sync-topic",
+      "type": "java.lang.String",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Kafka",
+      "defaultValue": "sync_data"
+    },
+    {
+      "name": "app.mongodb.cluster.server-selection-timeout",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Cluster",
+      "defaultValue": "100ms"
+    },
+    {
+      "name": "app.mongodb.collection",
+      "type": "java.lang.String",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "defaultValue": "ho_so"
+    },
+    {
+      "name": "app.mongodb.pool.max-connection-idle-time",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "defaultValue": "60s"
+    },
+    {
+      "name": "app.mongodb.pool.max-connection-life-time",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "defaultValue": "30m"
+    },
+    {
+      "name": "app.mongodb.pool.max-size",
+      "type": "java.lang.Integer",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "defaultValue": 100
+    },
+    {
+      "name": "app.mongodb.pool.max-wait-time",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "defaultValue": "30ms"
+    },
+    {
+      "name": "app.mongodb.pool.min-size",
+      "type": "java.lang.Integer",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Pool",
+      "defaultValue": 20
+    },
+    {
+      "name": "app.mongodb.query-timeout",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb",
+      "defaultValue": "50ms"
+    },
+    {
+      "name": "app.mongodb.socket.connect-timeout",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Socket",
+      "defaultValue": "1000ms"
+    },
+    {
+      "name": "app.mongodb.socket.read-timeout",
+      "type": "java.time.Duration",
+      "sourceType": "com.pegasus.hososearch.config.AppProperties$Mongodb$Socket",
+      "defaultValue": "50ms"
+    }
+  ],
+  "hints": []
+}

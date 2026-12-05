@@ -1,0 +1,98 @@
+server:
+  port: ${SERVER_PORT:8080}
+  compression:
+    # Bắt buộc tắt nén tự động của Netty vì payload trong Caffeine đã được nén GZIP sẵn (byte[])
+    enabled: false
+
+spring:
+  application:
+    name: hoso-search-service
+
+  data:
+    mongodb:
+      # --- CÁCH 1: Kết nối qua URI (Khuyên dùng - Hỗ trợ cả không auth hoặc kèm user:pass@host) ---
+      # Ví dụ standalone có auth: mongodb://myUser:myPass@10.0.0.10:27017/hoso_db?authSource=admin
+      # Ví dụ ReplicaSet có auth: mongodb://myUser:myPass@10.0.0.10:27017,10.0.0.11:27017/hoso_db?authSource=admin&replicaSet=rs0
+      uri: ${MONGODB_URI:mongodb://localhost:27017}
+      database: ${MONGODB_DATABASE:hoso_db}
+
+      # --- CÁCH 2: Khai báo tách rời (Nếu dùng cách này, bắt buộc comment thuộc tính 'uri' ở trên) ---
+      # host: 10.0.0.10
+      # port: 27017
+      # database: hoso_db
+      # username: your-mongo-username
+      # password: your-mongo-password
+      # authentication-database: admin
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      # Dùng random.uuid mặc định để khi chạy nhiều replica, MỌI instance đều nhận được event xóa local cache riêng.
+      # Nếu chỉ chạy 1 instance và muốn giữ offset cố định qua các lần restart, hãy đặt biến KAFKA_GROUP_ID cố định.
+      group-id: ${KAFKA_GROUP_ID:hoso-search-cache-${random.uuid}}
+      auto-offset-reset: ${KAFKA_AUTO_OFFSET_RESET:latest}
+      enable-auto-commit: true
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:1}
+      missing-topics-fatal: false
+
+    # --- CẤU HÌNH MẪU XÁC THỰC KAFKA (SASL_PLAINTEXT / SASL_SSL) ---
+    # Mở comment khối dưới đây nếu Kafka cluster yêu cầu xác thực username/password:
+    # security:
+    #   protocol: SASL_PLAINTEXT # Đổi thành SASL_SSL nếu cluster bật mã hóa TLS
+    # properties:
+    #   # Trường hợp 1: Cơ chế SASL/PLAIN
+    #   sasl.mechanism: PLAIN
+    #   sasl.jaas.config: >-
+    #     org.apache.kafka.common.security.plain.PlainLoginModule required
+    #     username="your-kafka-username"
+    #     password="your-kafka-password";
+    #
+    #   # Trường hợp 2: Cơ chế SCRAM-SHA-256 hoặc SCRAM-SHA-512 (comment khối PLAIN ở trên khi dùng)
+    #   # sasl.mechanism: SCRAM-SHA-512
+    #   # sasl.jaas.config: >-
+    #   #   org.apache.kafka.common.security.scram.ScramLoginModule required
+    #   #   username="your-kafka-username"
+    #   #   password="your-kafka-password";
+    #
+    #   # Trường hợp 3: Nếu dùng SASL_SSL với chứng chỉ nội bộ (custom truststore)
+    #   # ssl.truststore.location: /path/to/kafka.client.truststore.jks
+    #   # ssl.truststore.password: your-truststore-password
+
+app:
+  cache:
+    # Giới hạn dung lượng RAM tối đa cho Caffeine AsyncLoadingCache (mặc định 1GB)
+    max-weight: ${CACHE_MAX_WEIGHT:1GB}
+
+  mongodb:
+    # Tên collection chứa hồ sơ trong MongoDB
+    collection: ${MONGODB_COLLECTION:ho_so}
+    # Timeout truy vấn cứng cho mỗi lần đọc fallback từ MongoDB (mặc định 50ms)
+    query-timeout: ${MONGODB_QUERY_TIMEOUT:50ms}
+    pool:
+      min-size: ${MONGODB_POOL_MIN_SIZE:20}
+      max-size: ${MONGODB_POOL_MAX_SIZE:100}
+      max-wait-time: ${MONGODB_POOL_MAX_WAIT:30ms}
+      max-connection-idle-time: ${MONGODB_POOL_MAX_IDLE:60s}
+      max-connection-life-time: ${MONGODB_POOL_MAX_LIFE:30m}
+    socket:
+      connect-timeout: ${MONGODB_CONNECT_TIMEOUT:1000ms}
+      read-timeout: ${MONGODB_READ_TIMEOUT:50ms}
+    cluster:
+      # Hạ thấp thay vì 30s mặc định của MongoDB Driver để fail-fast khi cluster gặp sự cố
+      server-selection-timeout: ${MONGODB_SERVER_SELECTION_TIMEOUT:100ms}
+
+  kafka:
+    # Tên topic lắng nghe sự kiện đồng bộ/xóa cache (đã tạo sẵn trên Kafka cluster)
+    sync-topic: ${KAFKA_SYNC_TOPIC:sync_data}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
